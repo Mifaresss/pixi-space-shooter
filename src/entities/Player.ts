@@ -88,7 +88,7 @@ export class Player extends Container {
 		]).fill({ color: 0xffffff, alpha: 0.8 });
 	}
 
-	public update = (_delta: number): void => {
+	public update = () => {
 		this.drawThruster();
 	};
 }
