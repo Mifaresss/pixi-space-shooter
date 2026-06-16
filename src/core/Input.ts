@@ -43,4 +43,13 @@ export class Input {
 				break;
 		}
 	};
+
+	public get horizontalDirection(): number {
+		let direction = 0;
+
+		if (this.left) direction -= 1;
+		if (this.right) direction += 1;
+
+		return direction;
+	}
 }

@@ -13,10 +13,7 @@ export class Starfield extends Container {
 
 	constructor() {
 		super();
-
-		for (const layer of STARFIELD_LAYERS) {
-			this.addLayer(layer);
-		}
+		STARFIELD_LAYERS.forEach((layer) => void this.addLayer(layer));
 	}
 
 	private addLayer({ count, minRadius, maxRadius, speed, maxAlpha }: StarfieldLayer) {

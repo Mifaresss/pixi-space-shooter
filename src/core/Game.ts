@@ -2,9 +2,12 @@ import { Application, type Ticker } from 'pixi.js';
 import { BACKGROUND_COLOR, GAME_HEIGHT, GAME_WIDTH } from '@/config/game';
 import { Starfield } from '@/effects/Starfield';
 import { Player } from '@/entities/Player';
+import { Input } from './Input';
 
 export class Game {
 	private readonly app = new Application();
+	private readonly input = new Input();
+
 	private player = new Player();
 	private starfield = new Starfield();
 
@@ -28,6 +31,6 @@ export class Game {
 
 	private update = (ticker: Ticker) => {
 		this.starfield.update(ticker.deltaMS);
-		this.player.update();
+		this.player.update(ticker.deltaMS, this.input.horizontalDirection);
 	};
 }

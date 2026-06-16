@@ -1,5 +1,6 @@
 import { Container, Graphics } from 'pixi.js';
-import { PLAYER_HEIGHT, PLAYER_WIDTH } from '@/config/player';
+import { GAME_WIDTH } from '@/config/game';
+import { PLAYER_HEIGHT, PLAYER_SPEED, PLAYER_WIDTH } from '@/config/player';
 
 export class Player extends Container {
 	private shipGraphics: Graphics;
@@ -19,7 +20,7 @@ export class Player extends Container {
 		this.drawShip();
 	}
 
-	private drawShip(): void {
+	private drawShip() {
 		const g = this.shipGraphics;
 		g.clear();
 
@@ -88,7 +89,17 @@ export class Player extends Container {
 		]).fill({ color: 0xffffff, alpha: 0.8 });
 	}
 
-	public update = () => {
+	private moveShip(deltaMS: number, direction: number) {
+		this.x += direction * PLAYER_SPEED * deltaMS;
+
+		const minX = this.hw;
+		const maxX = GAME_WIDTH - this.hw;
+
+		this.x = Math.max(minX, Math.min(maxX, this.x));
+	}
+
+	public update(deltaMS: number, direction: number) {
+		this.moveShip(deltaMS, direction);
 		this.drawThruster();
-	};
+	}
 }
