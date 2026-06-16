@@ -1,0 +1,46 @@
+export class Input {
+	left = false;
+	right = false;
+	shootHeld = false;
+
+	public constructor() {
+		window.addEventListener('keydown', this.handleKeyDown);
+		window.addEventListener('keyup', this.handleKeyUp);
+	}
+
+	public destroy() {
+		window.removeEventListener('keydown', this.handleKeyDown);
+		window.removeEventListener('keyup', this.handleKeyUp);
+	}
+
+	private readonly handleKeyDown = (event: KeyboardEvent) => {
+		switch (event.code) {
+			case 'ArrowLeft':
+				this.left = true;
+				event.preventDefault();
+				break;
+			case 'ArrowRight':
+				this.right = true;
+				event.preventDefault();
+				break;
+			case 'Space':
+				event.preventDefault();
+				this.shootHeld = true;
+				break;
+		}
+	};
+
+	private readonly handleKeyUp = (event: KeyboardEvent) => {
+		switch (event.code) {
+			case 'ArrowLeft':
+				this.left = false;
+				break;
+			case 'ArrowRight':
+				this.right = false;
+				break;
+			case 'Space':
+				this.shootHeld = false;
+				break;
+		}
+	};
+}
