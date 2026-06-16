@@ -1,0 +1,3 @@
+export const PLAYER_SPEED = 0.6; // pixels per millisecond (frame-rate independent)
+export const PLAYER_WIDTH = 54;
+export const PLAYER_HEIGHT = 42;
