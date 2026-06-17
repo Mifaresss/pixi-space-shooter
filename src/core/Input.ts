@@ -1,7 +1,7 @@
 export class Input {
 	left = false;
 	right = false;
-	shootHeld = false;
+	shootPressed = false;
 
 	public constructor() {
 		window.addEventListener('keydown', this.handleKeyDown);
@@ -25,7 +25,8 @@ export class Input {
 				break;
 			case 'Space':
 				event.preventDefault();
-				this.shootHeld = true;
+				if (event.repeat) return;
+				this.shootPressed = true;
 				break;
 		}
 	};
@@ -38,18 +39,19 @@ export class Input {
 			case 'ArrowRight':
 				this.right = false;
 				break;
-			case 'Space':
-				this.shootHeld = false;
-				break;
 		}
 	};
 
-	public get horizontalDirection(): number {
-		let direction = 0;
+	public consumeShoot() {
+		if (!this.shootPressed) return false;
+		this.shootPressed = false;
+		return true;
+	}
 
+	public get horizontalDirection() {
+		let direction = 0;
 		if (this.left) direction -= 1;
 		if (this.right) direction += 1;
-
 		return direction;
 	}
 }

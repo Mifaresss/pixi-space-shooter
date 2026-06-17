@@ -98,6 +98,10 @@ export class Player extends Container {
 		this.x = Math.max(minX, Math.min(maxX, this.x));
 	}
 
+	public getGunPosition(): { x: number; y: number } {
+		return { x: this.x, y: this.y - this.hh };
+	}
+
 	public update(deltaMS: number, direction: number) {
 		this.moveShip(deltaMS, direction);
 		this.drawThruster();
