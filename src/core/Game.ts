@@ -2,6 +2,7 @@ import { Application, type Ticker } from 'pixi.js';
 import { BACKGROUND_COLOR, GAME_HEIGHT, GAME_WIDTH } from '@/config/game';
 import { Starfield } from '@/effects/Starfield';
 import { Player } from '@/entities/Player';
+import { AsteroidSystem } from '@/systems/AsteroidSystem';
 import { BulletSystem } from '@/systems/BulletSystem';
 import { ShootingSystem } from '@/systems/ShootingSystem';
 import { Hud } from '@/ui/Hud';
@@ -16,6 +17,7 @@ export class Game {
 	private starfield = new Starfield();
 	private bulletSystem!: BulletSystem;
 	private shootingSystem!: ShootingSystem;
+	private asteroidSystem!: AsteroidSystem;
 
 	async init() {
 		await this.app.init({
@@ -28,9 +30,11 @@ export class Game {
 
 		this.bulletSystem = new BulletSystem(this.app.stage);
 		this.shootingSystem = new ShootingSystem(this.bulletSystem);
+		this.asteroidSystem = new AsteroidSystem(this.app.stage);
 		this.hud.setShotsLeft(this.shootingSystem.playerShotsLeft);
 
 		this.app.stage.addChild(this.starfield);
+		this.asteroidSystem.spawnAll();
 
 		this.player.x = GAME_WIDTH / 2;
 		this.player.y = GAME_HEIGHT - 50;
@@ -49,8 +53,8 @@ export class Game {
 
 		if (this.input.consumeShoot()) {
 			const { x, y } = this.player.getGunPosition();
-			const isShot = this.shootingSystem.tryShootPlayer(x, y);
-			if (isShot) this.hud.setShotsLeft(this.shootingSystem.playerShotsLeft);
+			const didShot = this.shootingSystem.tryShootPlayer(x, y);
+			if (didShot) this.hud.setShotsLeft(this.shootingSystem.playerShotsLeft);
 		}
 
 		this.bulletSystem.update(deltaMS);
