@@ -3,6 +3,7 @@ import { BACKGROUND_COLOR, GAME_HEIGHT, GAME_WIDTH } from '@/config/game';
 import { Starfield } from '@/effects/Starfield';
 import { Player } from '@/entities/Player';
 import { BulletSystem } from '@/systems/BulletSystem';
+import { ShootingSystem } from '@/systems/ShootingSystem';
 import { Input } from './Input';
 
 export class Game {
@@ -12,6 +13,7 @@ export class Game {
 	private player = new Player();
 	private starfield = new Starfield();
 	private bulletSystem!: BulletSystem;
+	private shootingSystem!: ShootingSystem;
 
 	async init() {
 		await this.app.init({
@@ -23,6 +25,7 @@ export class Game {
 		(document.getElementById('app') ?? document.body).appendChild(this.app.canvas);
 
 		this.bulletSystem = new BulletSystem(this.app.stage);
+		this.shootingSystem = new ShootingSystem(this.bulletSystem);
 
 		this.app.stage.addChild(this.starfield);
 
@@ -40,9 +43,10 @@ export class Game {
 		this.player.update(deltaMS, this.input.horizontalDirection);
 
 		if (this.input.consumeShoot()) {
-			const gunPosition = this.player.getGunPosition();
-			this.bulletSystem.spawn('player', gunPosition.x, gunPosition.y);
+			const { x, y } = this.player.getGunPosition();
+			this.shootingSystem.tryShootPlayer(x, y);
 		}
+
 		this.bulletSystem.update(deltaMS);
 	};
 }

@@ -12,7 +12,7 @@ export type BulletShape = 'rect' | 'circle';
 export const BULLETS: Record<BulletOwner, Omit<BulletSpecs, 'owner'>> = {
 	player: {
 		size: { width: 6, height: 15 },
-		speed: 0.9,
+		speed: 1,
 		color: 0xfff36b,
 		direction: -1,
 		shape: 'rect',
