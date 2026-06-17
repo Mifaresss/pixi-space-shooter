@@ -4,11 +4,13 @@ import { Starfield } from '@/effects/Starfield';
 import { Player } from '@/entities/Player';
 import { BulletSystem } from '@/systems/BulletSystem';
 import { ShootingSystem } from '@/systems/ShootingSystem';
+import { Hud } from '@/ui/Hud';
 import { Input } from './Input';
 
 export class Game {
 	private readonly app = new Application();
 	private readonly input = new Input();
+	private readonly hud = new Hud();
 
 	private player = new Player();
 	private starfield = new Starfield();
@@ -26,12 +28,15 @@ export class Game {
 
 		this.bulletSystem = new BulletSystem(this.app.stage);
 		this.shootingSystem = new ShootingSystem(this.bulletSystem);
+		this.hud.setShotsLeft(this.shootingSystem.playerShotsLeft);
 
 		this.app.stage.addChild(this.starfield);
 
 		this.player.x = GAME_WIDTH / 2;
 		this.player.y = GAME_HEIGHT - 50;
 		this.app.stage.addChild(this.player);
+
+		this.app.stage.addChild(this.hud);
 
 		this.app.ticker.add(this.update);
 	}
@@ -44,7 +49,8 @@ export class Game {
 
 		if (this.input.consumeShoot()) {
 			const { x, y } = this.player.getGunPosition();
-			this.shootingSystem.tryShootPlayer(x, y);
+			const isShot = this.shootingSystem.tryShootPlayer(x, y);
+			if (isShot) this.hud.setShotsLeft(this.shootingSystem.playerShotsLeft);
 		}
 
 		this.bulletSystem.update(deltaMS);
