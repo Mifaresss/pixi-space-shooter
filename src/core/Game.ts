@@ -2,6 +2,7 @@ import { Application, Container, type Ticker } from 'pixi.js';
 import { BACKGROUND_COLOR, GAME_HEIGHT, GAME_WIDTH, LAYER_ORDER } from '@/config/game';
 import { Starfield } from '@/effects/Starfield';
 import { Level1Scene } from '@/scenes/Level1Scene';
+import { Level2Scene } from '@/scenes/Level2Scene';
 import { ResultScene } from '@/scenes/ResultScene';
 import { StartScene } from '@/scenes/StartScene';
 import { Input } from './Input';
@@ -57,7 +58,7 @@ export class Game {
 				this.setScene(new Level1Scene(this.layers.game, this.layers.ui, this.input));
 				break;
 			case 'level_1_complete':
-				this.setScene(new ResultScene(this.layers.ui, this.input, 'YOU WIN'));
+				this.setScene(new Level2Scene(this.layers.game, this.layers.ui, this.input));
 				break;
 			case 'win':
 				this.setScene(new ResultScene(this.layers.ui, this.input, 'YOU WIN'));

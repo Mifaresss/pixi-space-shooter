@@ -8,7 +8,7 @@ import { BaseLevelScene } from './BaseLevelScene';
 export class Level1Scene extends BaseLevelScene {
 	private readonly asteroidSystem: AsteroidSystem;
 
-	public constructor(gameLayer: Container, uiLayer: Container, input: Input) {
+	constructor(gameLayer: Container, uiLayer: Container, input: Input) {
 		super(gameLayer, uiLayer, input);
 		this.asteroidSystem = new AsteroidSystem(gameLayer);
 	}

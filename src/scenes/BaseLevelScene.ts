@@ -20,7 +20,7 @@ export abstract class BaseLevelScene implements Scene {
 
 	private timeLeftMs = GAME_TIME_MS;
 
-	protected constructor(
+	constructor(
 		protected readonly gameLayer: Container,
 		protected readonly uiLayer: Container,
 		protected readonly input: Input,
