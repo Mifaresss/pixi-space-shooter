@@ -8,12 +8,6 @@ export type AsteroidSpecs = {
 	strokeColor: number;
 };
 
-export type AsteroidSpawnPoint = {
-	x: number;
-	y: number;
-	size: AsteroidSize;
-};
-
 export const ASTEROID_COUNT = 8;
 export const ASTEROID_SPAWN_ATTEMPTS = 30;
 export const ASTEROID_MIN_GAP = 16;

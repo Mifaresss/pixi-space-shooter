@@ -22,16 +22,18 @@ export class BulletSystem {
 	public update(deltaMS: number) {
 		for (let index = this.bullets.length - 1; index >= 0; index -= 1) {
 			const bullet = this.bullets[index];
+			if (bullet.isMarkedForRemoval) continue;
 			bullet.update(deltaMS);
 			if (!this.isOutOfBounds(bullet)) continue;
-			this.removeAt(index);
+			bullet.markForRemoval();
 		}
 	}
 
-	public remove(bullet: Bullet) {
-		const index = this.bullets.indexOf(bullet);
-		if (index === -1) return;
-		this.removeAt(index);
+	public cleanupDestroyed() {
+		for (let index = this.bullets.length - 1; index >= 0; index -= 1) {
+			if (!this.bullets[index].isMarkedForRemoval) continue;
+			this.removeAt(index);
+		}
 	}
 
 	public clear() {
@@ -40,7 +42,7 @@ export class BulletSystem {
 		}
 	}
 
-	public getAll() {
+	public getAll(): readonly Bullet[] {
 		return this.bullets;
 	}
 

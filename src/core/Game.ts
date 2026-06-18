@@ -4,6 +4,7 @@ import { Starfield } from '@/effects/Starfield';
 import { Player } from '@/entities/Player';
 import { AsteroidSystem } from '@/systems/AsteroidSystem';
 import { BulletSystem } from '@/systems/BulletSystem';
+import { CollisionSystem } from '@/systems/CollisionSystem';
 import { ShootingSystem } from '@/systems/ShootingSystem';
 import { Hud } from '@/ui/Hud';
 import { Input } from './Input';
@@ -18,6 +19,7 @@ export class Game {
 	private bulletSystem!: BulletSystem;
 	private shootingSystem!: ShootingSystem;
 	private asteroidSystem!: AsteroidSystem;
+	private collisionSystem!: CollisionSystem;
 
 	async init() {
 		await this.app.init({
@@ -31,9 +33,11 @@ export class Game {
 		this.bulletSystem = new BulletSystem(this.app.stage);
 		this.shootingSystem = new ShootingSystem(this.bulletSystem);
 		this.asteroidSystem = new AsteroidSystem(this.app.stage);
+		this.collisionSystem = new CollisionSystem();
 		this.hud.setShotsLeft(this.shootingSystem.playerShotsLeft);
 
 		this.app.stage.addChild(this.starfield);
+
 		this.asteroidSystem.spawnAll();
 
 		this.player.x = GAME_WIDTH / 2;
@@ -53,10 +57,18 @@ export class Game {
 
 		if (this.input.consumeShoot()) {
 			const { x, y } = this.player.getGunPosition();
-			const didShot = this.shootingSystem.tryShootPlayer(x, y);
-			if (didShot) this.hud.setShotsLeft(this.shootingSystem.playerShotsLeft);
+			const didShoot = this.shootingSystem.tryShootPlayer(x, y);
+			if (didShoot) this.hud.setShotsLeft(this.shootingSystem.playerShotsLeft);
 		}
 
 		this.bulletSystem.update(deltaMS);
+
+		this.collisionSystem.handleBulletAsteroidCollisions(
+			this.bulletSystem.getAll().map((bullet) => bullet),
+			this.asteroidSystem.getAll(),
+		);
+
+		this.asteroidSystem.cleanupDestroyed();
+		this.bulletSystem.cleanupDestroyed();
 	};
 }

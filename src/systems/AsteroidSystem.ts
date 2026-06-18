@@ -50,10 +50,11 @@ export class AsteroidSystem {
 		}
 	}
 
-	public remove(asteroid: Asteroid) {
-		const index = this.asteroids.indexOf(asteroid);
-		if (index === -1) return;
-		this.removeAt(index);
+	public cleanupDestroyed() {
+		for (let index = this.asteroids.length - 1; index >= 0; index -= 1) {
+			if (!this.asteroids[index].isMarkedForRemoval) continue;
+			this.removeAt(index);
+		}
 	}
 
 	public clear() {

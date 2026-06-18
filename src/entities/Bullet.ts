@@ -7,18 +7,23 @@ import {
 } from '@/config/bullets';
 
 export class Bullet extends Graphics implements BulletSpecs {
-	readonly owner: BulletOwner;
-	readonly size: { width: number; height: number };
-	readonly color: number;
-	readonly speed: number;
-	readonly direction: -1 | 1;
-	readonly shape: BulletShape;
+	public readonly owner: BulletOwner;
+	public readonly size: { width: number; height: number };
+	public readonly hw: number;
+	public readonly hh: number;
+	public readonly color: number;
+	public readonly speed: number;
+	public readonly direction: -1 | 1;
+	public readonly shape: BulletShape;
+	private markedForRemoval = false;
 
 	constructor({ owner }: Pick<BulletSpecs, 'owner'>) {
 		super();
 
 		this.owner = owner;
-		this.size = BULLETS[owner].size;
+		this.size = { ...BULLETS[owner].size };
+		this.hw = this.size.width / 2;
+		this.hh = this.size.height / 2;
 		this.color = BULLETS[owner].color;
 		this.speed = BULLETS[owner].speed;
 		this.direction = BULLETS[owner].direction;
@@ -46,5 +51,13 @@ export class Bullet extends Graphics implements BulletSpecs {
 
 	public update(deltaMS: number) {
 		this.y += this.direction * this.speed * deltaMS;
+	}
+
+	public get isMarkedForRemoval() {
+		return this.markedForRemoval;
+	}
+
+	public markForRemoval() {
+		this.markedForRemoval = true;
 	}
 }

@@ -4,12 +4,25 @@ import { ASTEROID_SPECS, type AsteroidSize } from '@/config/asteroids';
 export class Asteroid extends Graphics {
 	public readonly size: AsteroidSize;
 	public readonly radius: number;
+	public readonly hw: number;
+	public readonly hh: number;
+	private markedForRemoval = false;
 
-	public constructor(size: AsteroidSize) {
+	constructor(size: AsteroidSize) {
 		super();
 		this.size = size;
 		this.radius = ASTEROID_SPECS[size].radius;
+		this.hw = this.radius;
+		this.hh = this.radius;
 		this.draw();
+	}
+
+	public get isMarkedForRemoval() {
+		return this.markedForRemoval;
+	}
+
+	public markForRemoval() {
+		this.markedForRemoval = true;
 	}
 
 	private draw() {
