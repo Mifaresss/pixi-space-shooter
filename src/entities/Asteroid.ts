@@ -1,19 +1,25 @@
 import { Graphics } from 'pixi.js';
-import { ASTEROID_SPECS, type AsteroidSize } from '@/config/asteroids';
+import { ASTEROID_SHAPES, ASTEROID_SPECS, type AsteroidSize } from '@/config/asteroids';
+import { random } from '@/utils/random';
 
 export class Asteroid extends Graphics {
 	public readonly size: AsteroidSize;
 	public readonly radius: number;
 	public readonly hw: number;
 	public readonly hh: number;
+	private readonly shape: readonly number[];
 	private markedForRemoval = false;
 
 	constructor(size: AsteroidSize) {
 		super();
+		const shapeIndex = Math.floor(random(0, ASTEROID_SHAPES.length));
+
 		this.size = size;
 		this.radius = ASTEROID_SPECS[size].radius;
 		this.hw = this.radius;
 		this.hh = this.radius;
+		this.shape = ASTEROID_SHAPES[shapeIndex];
+
 		this.draw();
 	}
 
@@ -31,24 +37,7 @@ export class Asteroid extends Graphics {
 
 		this.clear();
 
-		this.poly([
-			-radius * 0.7,
-			-radius * 0.9,
-			radius * 0.25,
-			-radius,
-			radius * 0.9,
-			-radius * 0.55,
-			radius,
-			radius * 0.15,
-			radius * 0.45,
-			radius * 0.9,
-			-radius * 0.25,
-			radius,
-			-radius * 0.95,
-			radius * 0.35,
-			-radius,
-			-radius * 0.35,
-		])
+		this.poly(this.shape.map((point) => point * radius))
 			.fill(specs.color)
 			.stroke({ width: 3, color: specs.strokeColor });
 
