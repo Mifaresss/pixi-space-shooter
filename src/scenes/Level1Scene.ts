@@ -1,13 +1,14 @@
 import type { Container } from 'pixi.js';
+import { ASTEROID_EXPLOSION_COLOR } from '@/config/effects';
 import { GAME_HEIGHT, GAME_TIME_MS, GAME_WIDTH } from '@/config/game';
 import { PLAYER_BOTTOM_OFFSET } from '@/config/player';
 import type { Input } from '@/core/Input';
 import type { Scene, SceneTransition } from '@/core/types';
+import { Particles } from '@/effects/Particles';
 import { Player } from '@/entities/Player';
 import { AsteroidSystem } from '@/systems/AsteroidSystem';
 import { BulletSystem } from '@/systems/BulletSystem';
 import { CollisionSystem } from '@/systems/CollisionSystem';
-import { EffectSystem } from '@/systems/EffectSystem';
 import { ShootingSystem } from '@/systems/ShootingSystem';
 import { Hud } from '@/ui/Hud';
 
@@ -17,7 +18,7 @@ export class Level1Scene implements Scene {
 	private readonly bulletSystem: BulletSystem;
 	private readonly shootingSystem: ShootingSystem;
 	private readonly asteroidSystem: AsteroidSystem;
-	private readonly effectSystem: EffectSystem;
+	private readonly particles = new Particles();
 	private readonly collisionSystem = new CollisionSystem();
 
 	private timeLeftMs = GAME_TIME_MS;
@@ -30,7 +31,6 @@ export class Level1Scene implements Scene {
 		this.bulletSystem = new BulletSystem(this.gameLayer);
 		this.shootingSystem = new ShootingSystem(this.bulletSystem);
 		this.asteroidSystem = new AsteroidSystem(this.gameLayer);
-		this.effectSystem = new EffectSystem(this.gameLayer);
 	}
 
 	public enter() {
@@ -45,6 +45,7 @@ export class Level1Scene implements Scene {
 		this.player.y = GAME_HEIGHT - PLAYER_BOTTOM_OFFSET;
 
 		this.gameLayer.addChild(this.player);
+		this.gameLayer.addChild(this.particles);
 		this.uiLayer.addChild(this.hud);
 	}
 
@@ -58,17 +59,18 @@ export class Level1Scene implements Scene {
 		}
 
 		this.bulletSystem.update(deltaMS);
-		this.effectSystem.update(deltaMS);
+		this.particles.update(deltaMS);
 
 		const hitPositions = this.collisionSystem.handleBulletAsteroidCollisions(
 			this.bulletSystem.getAll(),
 			this.asteroidSystem.getAll(),
 		);
-		for (const { x, y } of hitPositions) this.effectSystem.spawnExplosion(x, y);
+		for (const { x, y } of hitPositions) {
+			this.particles.explode(x, y, ASTEROID_EXPLOSION_COLOR);
+		}
 
 		this.asteroidSystem.cleanupDestroyed();
 		this.bulletSystem.cleanupDestroyed();
-		this.effectSystem.cleanupDestroyed();
 
 		if (this.asteroidSystem.remainingCount === 0) {
 			return { type: 'level_1_complete' };
@@ -85,12 +87,14 @@ export class Level1Scene implements Scene {
 	public exit() {
 		this.asteroidSystem.clear();
 		this.bulletSystem.clear();
-		this.effectSystem.clear();
+		this.particles.reset();
 
 		this.gameLayer.removeChild(this.player);
+		this.gameLayer.removeChild(this.particles);
 		this.uiLayer.removeChild(this.hud);
 
 		this.player.destroy({ children: true });
+		this.particles.destroy({ children: true });
 		this.hud.destroy({ children: true });
 	}
 
