@@ -42,7 +42,7 @@ export class BulletSystem {
 		}
 	}
 
-	public getAll(): readonly Bullet[] {
+	public getAll() {
 		return this.bullets;
 	}
 

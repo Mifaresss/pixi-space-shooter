@@ -1,14 +1,11 @@
 import { Application, Container, type Ticker } from 'pixi.js';
 import { BACKGROUND_COLOR, GAME_HEIGHT, GAME_WIDTH, LAYER_ORDER } from '@/config/game';
 import { Starfield } from '@/effects/Starfield';
-import { Player } from '@/entities/Player';
-import { AsteroidSystem } from '@/systems/AsteroidSystem';
-import { BulletSystem } from '@/systems/BulletSystem';
-import { CollisionSystem } from '@/systems/CollisionSystem';
-import { ShootingSystem } from '@/systems/ShootingSystem';
-import { Hud } from '@/ui/Hud';
+import { Level1Scene } from '@/scenes/Level1Scene';
+import { ResultScene } from '@/scenes/ResultScene';
+import { StartScene } from '@/scenes/StartScene';
 import { Input } from './Input';
-import type { GameLayers } from './types';
+import type { GameLayers, Scene, SceneTransition } from './types';
 
 export class Game {
 	private readonly layers: GameLayers = {
@@ -19,14 +16,9 @@ export class Game {
 
 	private readonly app = new Application();
 	private readonly input = new Input();
-	private readonly hud = new Hud();
+	private readonly starfield = new Starfield();
 
-	private player = new Player();
-	private starfield = new Starfield();
-	private bulletSystem!: BulletSystem;
-	private shootingSystem!: ShootingSystem;
-	private asteroidSystem!: AsteroidSystem;
-	private collisionSystem!: CollisionSystem;
+	private currentScene?: Scene;
 
 	async init() {
 		await this.app.init({
@@ -35,26 +27,14 @@ export class Game {
 			background: BACKGROUND_COLOR,
 			antialias: true,
 		});
+
 		(document.getElementById('app') ?? document.body).appendChild(this.app.canvas);
 
 		this.setupLayers();
 
-		this.bulletSystem = new BulletSystem(this.layers.game);
-		this.shootingSystem = new ShootingSystem(this.bulletSystem);
-		this.asteroidSystem = new AsteroidSystem(this.layers.game);
-		this.collisionSystem = new CollisionSystem();
-
-		this.hud.setShotsLeft(this.shootingSystem.playerShotsLeft);
-
 		this.layers.background.addChild(this.starfield);
 
-		this.asteroidSystem.spawnAll();
-
-		this.player.x = GAME_WIDTH / 2;
-		this.player.y = GAME_HEIGHT - 50;
-		this.layers.game.addChild(this.player);
-
-		this.layers.ui.addChild(this.hud);
+		this.setScene(new StartScene(this.layers.ui, this.input));
 
 		this.app.ticker.add(this.update);
 	}
@@ -65,26 +45,37 @@ export class Game {
 		}
 	}
 
+	private setScene(scene: Scene) {
+		this.currentScene?.exit();
+		this.currentScene = scene;
+		this.currentScene.enter();
+	}
+
+	private handleSceneTransition(transition: SceneTransition) {
+		switch (transition.type) {
+			case 'start_level_1':
+				this.setScene(new Level1Scene(this.layers.game, this.layers.ui, this.input));
+				break;
+			case 'level_1_complete':
+				this.setScene(new ResultScene(this.layers.ui, this.input, 'YOU WIN'));
+				break;
+			case 'win':
+				this.setScene(new ResultScene(this.layers.ui, this.input, 'YOU WIN'));
+				break;
+			case 'lose':
+				this.setScene(new ResultScene(this.layers.ui, this.input, 'YOU LOSE'));
+				break;
+		}
+	}
+
 	private update = (ticker: Ticker) => {
 		const deltaMS = ticker.deltaMS;
 
 		this.starfield.update(deltaMS);
-		this.player.update(deltaMS, this.input.horizontalDirection);
 
-		if (this.input.consumeShoot()) {
-			const { x, y } = this.player.getGunPosition();
-			const didShoot = this.shootingSystem.tryShootPlayer(x, y);
-			if (didShoot) this.hud.setShotsLeft(this.shootingSystem.playerShotsLeft);
-		}
+		const transition = this.currentScene?.update(deltaMS);
+		if (!transition) return;
 
-		this.bulletSystem.update(deltaMS);
-
-		this.collisionSystem.handleBulletAsteroidCollisions(
-			this.bulletSystem.getAll().map((bullet) => bullet),
-			this.asteroidSystem.getAll(),
-		);
-
-		this.asteroidSystem.cleanupDestroyed();
-		this.bulletSystem.cleanupDestroyed();
+		this.handleSceneTransition(transition);
 	};
 }

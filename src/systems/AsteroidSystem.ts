@@ -67,6 +67,10 @@ export class AsteroidSystem {
 		return this.asteroids;
 	}
 
+	public get remainingCount() {
+		return this.asteroids.length;
+	}
+
 	private getRandomSize() {
 		const index = Math.floor(random(0, ASTEROID_SIZE_OPTIONS.length));
 		return ASTEROID_SIZE_OPTIONS[index];
