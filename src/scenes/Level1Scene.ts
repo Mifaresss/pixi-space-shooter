@@ -7,6 +7,7 @@ import { Player } from '@/entities/Player';
 import { AsteroidSystem } from '@/systems/AsteroidSystem';
 import { BulletSystem } from '@/systems/BulletSystem';
 import { CollisionSystem } from '@/systems/CollisionSystem';
+import { EffectSystem } from '@/systems/EffectSystem';
 import { ShootingSystem } from '@/systems/ShootingSystem';
 import { Hud } from '@/ui/Hud';
 
@@ -16,6 +17,7 @@ export class Level1Scene implements Scene {
 	private readonly bulletSystem: BulletSystem;
 	private readonly shootingSystem: ShootingSystem;
 	private readonly asteroidSystem: AsteroidSystem;
+	private readonly effectSystem: EffectSystem;
 	private readonly collisionSystem = new CollisionSystem();
 
 	private timeLeftMs = GAME_TIME_MS;
@@ -28,6 +30,7 @@ export class Level1Scene implements Scene {
 		this.bulletSystem = new BulletSystem(this.gameLayer);
 		this.shootingSystem = new ShootingSystem(this.bulletSystem);
 		this.asteroidSystem = new AsteroidSystem(this.gameLayer);
+		this.effectSystem = new EffectSystem(this.gameLayer);
 	}
 
 	public enter() {
@@ -55,14 +58,17 @@ export class Level1Scene implements Scene {
 		}
 
 		this.bulletSystem.update(deltaMS);
+		this.effectSystem.update(deltaMS);
 
-		this.collisionSystem.handleBulletAsteroidCollisions(
+		const hitPositions = this.collisionSystem.handleBulletAsteroidCollisions(
 			this.bulletSystem.getAll(),
 			this.asteroidSystem.getAll(),
 		);
+		for (const { x, y } of hitPositions) this.effectSystem.spawnExplosion(x, y);
 
 		this.asteroidSystem.cleanupDestroyed();
 		this.bulletSystem.cleanupDestroyed();
+		this.effectSystem.cleanupDestroyed();
 
 		if (this.asteroidSystem.remainingCount === 0) {
 			return { type: 'level_1_complete' };
@@ -79,6 +85,7 @@ export class Level1Scene implements Scene {
 	public exit() {
 		this.asteroidSystem.clear();
 		this.bulletSystem.clear();
+		this.effectSystem.clear();
 
 		this.gameLayer.removeChild(this.player);
 		this.uiLayer.removeChild(this.hud);

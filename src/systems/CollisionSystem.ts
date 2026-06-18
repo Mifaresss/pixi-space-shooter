@@ -1,6 +1,11 @@
 import type { Asteroid } from '@/entities/Asteroid';
 import type { Bullet } from '@/entities/Bullet';
 
+export type HitPosition = {
+	x: number;
+	y: number;
+};
+
 type Collidable = {
 	x: number;
 	y: number;
@@ -10,7 +15,12 @@ type Collidable = {
 };
 
 export class CollisionSystem {
-	public handleBulletAsteroidCollisions(bullets: Bullet[], asteroids: Asteroid[]) {
+	public handleBulletAsteroidCollisions(
+		bullets: Bullet[],
+		asteroids: Asteroid[],
+	): HitPosition[] {
+		const hitPositions: HitPosition[] = [];
+
 		for (const bullet of bullets) {
 			if (bullet.isMarkedForRemoval || bullet.owner !== 'player') continue;
 
@@ -20,9 +30,13 @@ export class CollisionSystem {
 
 				bullet.markForRemoval();
 				asteroid.markForRemoval();
+
+				hitPositions.push({ x: asteroid.x, y: asteroid.y });
 				break;
 			}
 		}
+
+		return hitPositions;
 	}
 }
 
