@@ -6,10 +6,7 @@ body {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	font-family:
-		system-ui,
-		-apple-system,
-		sans-serif;
+	font-family: system-ui, -apple-system, sans-serif;
 }
 
 #app {

@@ -7,7 +7,7 @@
 		"skipLibCheck": true,
 
 		"paths": {
-			"@/*": ["./src/*"],
+			"@/*": ["./src/*"]
 		},
 
 		/* Bundler mode */
@@ -25,7 +25,7 @@
 		"noFallthroughCasesInSwitch": true,
 		"noUncheckedSideEffectImports": true,
 
-		"types": ["node", "vite/client"],
+		"types": ["node", "vite/client"]
 	},
-	"include": ["src"],
+	"include": ["src"]
 }
