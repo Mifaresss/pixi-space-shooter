@@ -7,7 +7,8 @@ export class StartScene implements Scene {
 	private readonly screen = new MessageScreen({
 		title: 'SPACE SHOOTER',
 		action: 'Press SPACE to start',
-		description: 'Destroy all asteroids before time runs out',
+		description:
+			'Destroy all asteroids before time runs out, then defeat the boss in the final battle.',
 	});
 
 	constructor(
