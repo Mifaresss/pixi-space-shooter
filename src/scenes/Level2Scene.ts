@@ -1,4 +1,3 @@
-import type { Container } from 'pixi.js';
 import {
 	BOSS_ENRAGED_EYE_COLOR,
 	BOSS_HIT_EXPLOSION_COLOR,
@@ -6,7 +5,6 @@ import {
 	BOSS_Y,
 } from '@/config/boss';
 import { GAME_WIDTH } from '@/config/game';
-import type { Input } from '@/core/Input';
 import type { SceneTransition } from '@/core/types';
 import { Boss } from '@/entities/Boss';
 import { BossHealthBar } from '@/ui/BossHealthBar';
@@ -16,10 +14,6 @@ export class Level2Scene extends BaseLevelScene {
 	private readonly boss = new Boss();
 	private readonly bossHealthBar = new BossHealthBar();
 	private bossShootElapsedMs = 0;
-
-	constructor(gameLayer: Container, uiLayer: Container, input: Input) {
-		super(gameLayer, uiLayer, input);
-	}
 
 	protected onEnterLevel() {
 		this.bossShootElapsedMs = BOSS_SHOOT_INTERVAL_MS;
