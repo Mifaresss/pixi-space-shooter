@@ -52,7 +52,7 @@ export class Particles extends Container {
 		}
 	}
 
-	public sparks(x: number, y: number, color: number, count = 6, dirY = -1): void {
+	public sparks(x: number, y: number, color: number, count = 6, dirY = -1) {
 		for (let i = 0; i < count; i += 1) {
 			this.spawnParticle({
 				x,
@@ -89,7 +89,7 @@ export class Particles extends Container {
 		this.particles = [];
 	}
 
-	private spawnParticle(options: ParticleOptions): void {
+	private spawnParticle(options: ParticleOptions) {
 		if (this.particles.length >= PARTICLES_MAX_COUNT) return;
 
 		const particle = this.createParticle(options);
@@ -115,7 +115,7 @@ export class Particles extends Container {
 		return { graphics, velocity, lifeMs, maxLifeMs: lifeMs, drag };
 	}
 
-	private updateParticle(particle: Particle, deltaMS: number): void {
+	private updateParticle(particle: Particle, deltaMS: number) {
 		particle.lifeMs -= deltaMS;
 
 		particle.graphics.x += particle.velocity.x * deltaMS;
@@ -132,7 +132,7 @@ export class Particles extends Container {
 		particle.graphics.scale.set(0.4 + lifeRatio * 0.6);
 	}
 
-	private destroyParticle(particle: Particle): void {
+	private destroyParticle(particle: Particle) {
 		this.removeChild(particle.graphics);
 		particle.graphics.destroy();
 	}

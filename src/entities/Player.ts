@@ -62,7 +62,7 @@ export class Player extends Container {
 		g.rect(-engineW / 2, this.hh * 0.45, engineW, engineH).fill(0xff8a3d);
 	}
 
-	private drawThruster(): void {
+	private drawThruster() {
 		const t = this.thrusterGraphics;
 		t.clear();
 

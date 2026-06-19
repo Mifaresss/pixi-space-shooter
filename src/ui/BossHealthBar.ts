@@ -20,7 +20,7 @@ export class BossHealthBar extends Container {
 
 	private currentHp = BOSS_MAX_HP;
 
-	public constructor() {
+	constructor() {
 		super();
 
 		this.addChild(this.background);

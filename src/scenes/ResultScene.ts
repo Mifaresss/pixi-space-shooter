@@ -7,7 +7,7 @@ import { MessageScreen } from '@/ui/MessageScreen';
 export class ResultScene implements Scene {
 	private readonly screen: MessageScreen;
 
-	public constructor(
+	constructor(
 		private readonly uiLayer: Container,
 		private readonly input: Input,
 		title: 'YOU WIN' | 'YOU LOSE',

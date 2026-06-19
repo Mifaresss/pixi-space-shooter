@@ -32,7 +32,7 @@ export class Boss extends Graphics {
 	private movingDirection: -1 | 1 = 1;
 	private markedForRemoval = false;
 
-	public constructor() {
+	constructor() {
 		super();
 		this.draw();
 	}

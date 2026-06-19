@@ -19,7 +19,7 @@ export class Hud extends Container {
 	private timerPulseElapsedMs = 0;
 	private isTimerDanger = false;
 
-	public constructor() {
+	constructor() {
 		super();
 
 		const createHudTextStyle = (fill = MAIN_TEXT_COLOR): TextStyle =>

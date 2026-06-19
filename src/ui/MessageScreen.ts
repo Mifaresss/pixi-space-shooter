@@ -44,7 +44,7 @@ export class MessageScreen extends Container {
 
 	private elapsedMs = 0;
 
-	public constructor({
+	constructor({
 		title,
 		action,
 		description,
