@@ -21,7 +21,7 @@ export class StartScene implements Scene {
 
 	public update(deltaMS: number): SceneTransition | null {
 		this.screen.update(deltaMS);
-		if (this.input.consumeShoot()) return { type: 'level_1_complete' };
+		if (this.input.consumeShoot()) return { type: 'start_level_1' };
 		return null;
 	}
 

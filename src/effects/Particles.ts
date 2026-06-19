@@ -52,6 +52,19 @@ export class Particles extends Container {
 		}
 	}
 
+	public sparks(x: number, y: number, color: number, count = 6, dirY = -1): void {
+		for (let i = 0; i < count; i += 1) {
+			this.spawnParticle({
+				x,
+				y,
+				color,
+				radius: random(1, 2.5),
+				velocity: { x: random(-0.12, 0.12), y: dirY * random(0.05, 0.22) },
+				lifeMs: random(120, 260),
+			});
+		}
+	}
+
 	public update(deltaMS: number) {
 		const survivors: Particle[] = [];
 

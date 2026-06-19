@@ -5,6 +5,8 @@ import {
 	BOSS_EYE_COLOR,
 	BOSS_GLOW_COLOR,
 	BOSS_HEIGHT,
+	BOSS_HIT_SHAKE_DURATION_MS,
+	BOSS_HIT_SHAKE_MAGNITUDE,
 	BOSS_IDLE_DURATION_MS,
 	BOSS_MAX_HP,
 	BOSS_MOVE_DURATION_MS,
@@ -22,6 +24,8 @@ export class Boss extends Graphics {
 	public readonly hw = BOSS_WIDTH / 2;
 	public readonly hh = BOSS_HEIGHT / 2;
 
+	private shakeMagnitude = 0;
+	private shakeMs = 0;
 	private hp = BOSS_MAX_HP;
 	private movementState: BossMovementState = 'idle';
 	private movementStateElapsedMs = 0;
@@ -48,11 +52,13 @@ export class Boss extends Graphics {
 	public update(deltaMS: number) {
 		this.updateMovementState(deltaMS);
 		if (this.movementState === 'moving') this.move(deltaMS);
+		this.updateShake(deltaMS);
 	}
 
 	public takeDamage(amount = 1) {
 		if (this.isDefeated) return this.hp;
 		this.hp = Math.max(0, this.hp - amount);
+		this.addHitShake();
 		if (this.isDefeated) this.markForRemoval();
 		this.draw();
 		return this.hp;
@@ -142,5 +148,29 @@ export class Boss extends Graphics {
 		])
 			.fill(BOSS_PRIMARY_COLOR)
 			.stroke({ width: 2, color: BOSS_GLOW_COLOR });
+	}
+
+	private addHitShake() {
+		this.shakeMagnitude = BOSS_HIT_SHAKE_MAGNITUDE;
+		this.shakeMs = BOSS_HIT_SHAKE_DURATION_MS;
+	}
+
+	private updateShake(deltaMS: number) {
+		if (this.shakeMs <= 0) return;
+
+		this.shakeMs -= deltaMS;
+
+		const shakeRemainingRatio = Math.max(0, this.shakeMs / BOSS_HIT_SHAKE_DURATION_MS);
+		const currentShakeMagnitude = this.shakeMagnitude * shakeRemainingRatio;
+
+		const shakeX = (Math.random() * 2 - 1) * currentShakeMagnitude;
+		const shakeY = (Math.random() * 2 - 1) * currentShakeMagnitude;
+
+		this.pivot.set(shakeX, shakeY);
+
+		if (this.shakeMs <= 0) {
+			this.shakeMagnitude = 0;
+			this.pivot.set(0, 0);
+		}
 	}
 }

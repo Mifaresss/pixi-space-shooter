@@ -5,8 +5,8 @@ import { PLAYER_HEIGHT, PLAYER_SPEED, PLAYER_WIDTH } from '@/config/player';
 export class Player extends Container {
 	private shipGraphics: Graphics;
 	private thrusterGraphics: Graphics;
-	private readonly hw: number = PLAYER_WIDTH / 2;
-	private readonly hh: number = PLAYER_HEIGHT / 2;
+	public readonly hw: number = PLAYER_WIDTH / 2;
+	public readonly hh: number = PLAYER_HEIGHT / 2;
 
 	constructor() {
 		super();
